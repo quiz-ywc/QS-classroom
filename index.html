@@ -4,73 +4,152 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   
-  <!-- 網頁標題 (加入主畫面時的預設 App 名稱) -->
-  <title>QS Classroom</title>
+  <!-- 網頁標題 -->
+  <title>QS Classroom & 題海三千</title>
 
-  <!-- iPad / iPhone 主畫面高清圖示 -->
+  <!-- iPad / iPhone 主畫面圖示 -->
   <link rel="apple-touch-icon" href="icon.jpeg">
   <link rel="icon" type="image/jpeg" href="icon.jpeg">
 
-  <!-- 設定為全螢幕 Web App 模式 (隱藏 Safari 網址列) -->
+  <!-- 設定為全螢幕 Web App 模式 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="QS Classroom">
 
   <style>
-    body {
-      background-color: #FFB81C;
+    * {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      display: flex;
       height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* 兩側共用排版 */
+    .panel {
+      flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 20px;
+      text-align: center;
     }
 
     .logo {
-      width: 100px;
-      height: 100px;
-      border-radius: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      width: 130px;
+      height: 130px;
+      border-radius: 22px;
+      margin-bottom: 24px;
+      object-fit: cover;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
     }
 
     h1 {
-      color: #222;
-      font-size: 24px;
-      margin: 0 0 30px 0;
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 30px;
+      letter-spacing: 2px;
     }
 
-    .enter-btn {
-      background-color: #222;
-      color: #ffffff;
+    .btn {
       text-decoration: none;
-      padding: 14px 40px;
+      padding: 14px 42px;
       font-size: 18px;
       font-weight: bold;
       border-radius: 30px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-      transition: transform 0.1s, background-color 0.2s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: transform 0.1s, opacity 0.2s;
+      letter-spacing: 1px;
     }
 
-    .enter-btn:active {
+    .btn:active {
       transform: scale(0.95);
-      background-color: #444;
+      opacity: 0.9;
+    }
+
+    /* 左半部：QS Classroom（原本的亮黃主題） */
+    .panel-qs {
+      background-color: #FFB81C;
+      color: #1A1A1A;
+    }
+
+    .panel-qs .btn {
+      background-color: #1A1A1A;
+      color: #FFFFFF;
+    }
+
+    /* 右半部：題海三千（搭配圖片的深藍、金黃與印章紅） */
+    .panel-sea {
+      background-color: #0F213B;
+      color: #E2B447;
+      border-left: 3px solid #E2B447;
+    }
+
+    .panel-sea .logo {
+      border: 2px solid #E2B447;
+    }
+
+    .panel-sea .btn {
+      background-color: #E2B447;
+      color: #0F213B;
+      border: 2px solid #C2272D; /* 呼應圖片中的紅色印章與波浪 */
+    }
+
+    /* 手機或直向螢幕自動改為上下分割 */
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+
+      .panel-sea {
+        border-left: none;
+        border-top: 3px solid #E2B447;
+      }
+
+      .logo {
+        width: 95px;
+        height: 95px;
+        margin-bottom: 16px;
+      }
+
+      h1 {
+        font-size: 22px;
+        margin-bottom: 20px;
+      }
+
+      .btn {
+        padding: 12px 36px;
+        font-size: 16px;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- 顯示你上傳的圖示 -->
-  <img src="icon.jpeg" alt="QS Classroom Logo" class="logo">
-  
-  <h1>QS Classroom</h1>
+  <!-- 左邊 / 上面：QS Classroom -->
+  <div class="panel panel-qs">
+    <img src="icon.jpeg" alt="QS Classroom Logo" class="logo">
+    <h1>QS Classroom</h1>
+    <a href="https://sites.google.com/yingwa.edu.hk/qsclass/qsclass" class="btn">
+      確認進入
+    </a>
+  </div>
 
-  <!-- 確認進入按鈕 -->
-  <a href="https://sites.google.com/yingwa.edu.hk/qsclass/qsclass" class="enter-btn">
-    確認進入
-  </a>
+  <!-- 右邊 / 下面：題海三千 -->
+  <div class="panel panel-sea">
+    <img src="icon2.jpeg" alt="題海三千 Logo" class="logo">
+    <h1>題海三千</h1>
+    <a href="https://script.google.com/a/macros/yingwa.edu.hk/s/AKfycbwNAL43GGQN4uC2Zcz-1wDDsW4yNiRGc24527koPFuGeSurce12EAIlK9EydkHOTWyU/exec" class="btn">
+      開始挑戰
+    </a>
+  </div>
 
 </body>
 </html>

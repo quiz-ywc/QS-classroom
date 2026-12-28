@@ -2,10 +2,10 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <!-- 網頁標題 -->
-  <title>QS Classroom & 題海三千</title>
+  <title>QS Classroom · 題海三千 · 題海爭渡</title>
 
   <!-- iPad / iPhone 主畫面圖示 -->
   <link rel="apple-touch-icon" href="icon.jpeg">
@@ -13,8 +13,9 @@
 
   <!-- 設定為全螢幕 Web App 模式 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="QS Classroom">
+  <meta name="apple-mobile-web-app-title" content="QS & 題海">
 
   <style>
     * {
@@ -27,13 +28,25 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
       display: flex;
       height: 100vh;
-      width: 100vw;
-      overflow: hidden;
+      height: 100dvh;
+      width: 100%;
     }
 
-    /* 兩側共用排版 */
+    /* 群組：右半／下半（佔整體 1/2，內部分成兩個 1/4） */
+    .sea-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      border-left: 3px solid #E2B447;
+    }
+
+    /* 各區塊共用排版 */
     .panel {
       flex: 1;
+      min-width: 0;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -43,30 +56,32 @@
     }
 
     .logo {
-      width: 130px;
-      height: 130px;
       border-radius: 22px;
-      margin-bottom: 24px;
       object-fit: cover;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
     }
 
-    h1 {
-      font-size: 28px;
+    .panel-title {
       font-weight: bold;
-      margin-bottom: 30px;
       letter-spacing: 2px;
+      line-height: 1.2;
     }
 
     .btn {
+      display: inline-block;
       text-decoration: none;
-      padding: 14px 42px;
-      font-size: 18px;
       font-weight: bold;
       border-radius: 30px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-      transition: transform 0.1s, opacity 0.2s;
+      transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
       letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26);
     }
 
     .btn:active {
@@ -74,81 +89,251 @@
       opacity: 0.9;
     }
 
-    /* 左半部：QS Classroom（原本的亮黃主題） */
+    .btn:focus-visible {
+      outline: 3px solid #FFFFFF;
+      outline-offset: 3px;
+    }
+
+    /* ===== 主區塊（佔 1/2）：QS Classroom ===== */
     .panel-qs {
       background-color: #FFB81C;
       color: #1A1A1A;
     }
 
+    .panel-qs .logo {
+      width: 130px;
+      height: 130px;
+      margin-bottom: 24px;
+    }
+
+    .panel-qs .panel-title {
+      font-size: 30px;
+      margin-bottom: 30px;
+    }
+
     .panel-qs .btn {
       background-color: #1A1A1A;
       color: #FFFFFF;
+      padding: 14px 42px;
+      font-size: 18px;
     }
 
-    /* 右半部：題海三千（搭配圖片的深藍、金黃與印章紅） */
-    .panel-sea {
-      background-color: #0F213B;
-      color: #E2B447;
-      border-left: 3px solid #E2B447;
+    .panel-qs .btn:focus-visible {
+      outline-color: #1A1A1A;
     }
 
-    .panel-sea .logo {
+    /* ===== 題海系列共用尺寸（各佔 1/4） ===== */
+    .sea-group .panel {
+      padding: 18px;
+    }
+
+    .sea-group .logo {
+      width: 88px;
+      height: 88px;
+      border-radius: 18px;
+      margin-bottom: 14px;
       border: 2px solid #E2B447;
     }
 
-    .panel-sea .btn {
-      background-color: #E2B447;
-      color: #0F213B;
-      border: 2px solid #C2272D; /* 呼應圖片中的紅色印章與波浪 */
+    .sea-group .panel-title {
+      font-size: 24px;
+      margin-bottom: 18px;
     }
 
-    /* 手機或直向螢幕自動改為上下分割 */
-    @media (max-width: 768px) {
+    .sea-group .btn {
+      padding: 11px 32px;
+      font-size: 16px;
+      background-color: #E2B447;
+    }
+
+    /* 題海三千（深藍金紅） */
+    .panel-sea {
+      background-color: #0F213B;
+      color: #E2B447;
+    }
+
+    .panel-sea .btn {
+      color: #0F213B;
+      border: 2px solid #C2272D;
+    }
+
+    /* 題海爭渡（搭配 icon3.jpeg：宣紙米黃、深藍、印章紅） */
+    .panel-race {
+      background-color: #EFE0B8;
+      background-image: radial-gradient(circle, #F5E8C7 0%, #E9D5A5 100%);
+      color: #0F213B;
+      border-top: 3px solid #E2B447;
+    }
+
+    .sea-group .panel-race .logo {
+      border-radius: 13%;
+      border: 2px solid #0F213B;
+      box-shadow: 0 6px 16px rgba(15, 33, 59, 0.22);
+    }
+
+    .panel-race .btn {
+      background-color: #C2272D;
+      color: #FFF9EE;
+      border: 2px solid #0F213B;
+    }
+
+    .panel-race .btn:focus-visible {
+      outline-color: #0F213B;
+    }
+
+    /* ===== 手機或直向螢幕（含 iPad 直向）：上 1/2 ＋ 下左右各 1/4 ===== */
+    @media (max-width: 768px), (orientation: portrait) {
       body {
         flex-direction: column;
       }
 
-      .panel-sea {
+      .sea-group {
+        flex-direction: row;
         border-left: none;
         border-top: 3px solid #E2B447;
       }
 
-      .logo {
-        width: 95px;
-        height: 95px;
+      .panel-race {
+        border-top: none;
+        border-left: 3px solid #E2B447;
+      }
+
+      .panel-qs .logo {
+        width: 105px;
+        height: 105px;
+        margin-bottom: 18px;
+      }
+
+      .panel-qs .panel-title {
+        font-size: 26px;
+        margin-bottom: 22px;
+      }
+
+      .panel-qs .btn {
+        padding: 12px 36px;
+        font-size: 17px;
+      }
+
+      .sea-group .panel {
+        padding: 16px 10px;
+      }
+
+      .sea-group .logo {
+        width: 74px;
+        height: 74px;
+        border-radius: 16px;
+        margin-bottom: 12px;
+      }
+
+      .sea-group .panel-title {
+        font-size: 20px;
+        letter-spacing: 1px;
+        margin-bottom: 14px;
+      }
+
+      .sea-group .btn {
+        padding: 10px 24px;
+        font-size: 15px;
+      }
+    }
+
+    /* ===== 超窄手機直向微調（避免並排 1/4 區塊過逼） ===== */
+    @media (max-width: 420px) and (orientation: portrait) {
+      .sea-group .panel {
+        padding: 14px 8px;
+      }
+
+      .sea-group .logo {
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        margin-bottom: 10px;
+      }
+
+      .sea-group .panel-title {
+        font-size: 18px;
+        margin-bottom: 12px;
+      }
+
+      .sea-group .btn {
+        padding: 9px 18px;
+        font-size: 14px;
+      }
+    }
+
+    /* ===== 手機打橫等極矮螢幕適配 ===== */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .panel-qs .logo {
+        width: 88px;
+        height: 88px;
+        margin-bottom: 14px;
+      }
+
+      .panel-qs .panel-title {
+        font-size: 22px;
         margin-bottom: 16px;
       }
 
-      h1 {
-        font-size: 22px;
-        margin-bottom: 20px;
+      .panel-qs .btn {
+        padding: 10px 30px;
+        font-size: 15px;
       }
 
-      .btn {
-        padding: 12px 36px;
-        font-size: 16px;
+      .sea-group .panel {
+        padding: 10px 14px;
+      }
+
+      .sea-group .logo {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        margin-bottom: 8px;
+      }
+
+      .sea-group .panel-title {
+        font-size: 17px;
+        margin-bottom: 8px;
+      }
+
+      .sea-group .btn {
+        padding: 7px 22px;
+        font-size: 14px;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- 左邊 / 上面：QS Classroom -->
+  <!-- 左邊 / 上面（佔 1/2）：QS Classroom -->
   <div class="panel panel-qs">
     <img src="icon.jpeg" alt="QS Classroom Logo" class="logo">
-    <h1>QS Classroom</h1>
+    <h1 class="panel-title">QS Classroom</h1>
     <a href="https://sites.google.com/yingwa.edu.hk/qsclass/qsclass" class="btn">
       確認進入
     </a>
   </div>
 
-  <!-- 右邊 / 下面：題海三千 -->
-  <div class="panel panel-sea">
-    <img src="icon2.jpeg" alt="題海三千 Logo" class="logo">
-    <h1>題海三千</h1>
-    <a href="https://script.google.com/a/macros/yingwa.edu.hk/s/AKfycbwNAL43GGQN4uC2Zcz-1wDDsW4yNiRGc24527koPFuGeSurce12EAIlK9EydkHOTWyU/exec" class="btn">
-      開始挑戰
-    </a>
+  <!-- 右邊 / 下面（佔 1/2，內部分成兩個各佔 1/4） -->
+  <div class="sea-group">
+
+    <!-- 題海三千（佔 1/4） -->
+    <div class="panel panel-sea">
+      <img src="icon2.jpeg" alt="題海三千 Logo" class="logo">
+      <h2 class="panel-title">題海三千</h2>
+      <a href="https://script.google.com/a/macros/yingwa.edu.hk/s/AKfycbwNAL43GGQN4uC2Zcz-1wDDsW4yNiRGc24527koPFuGeSurce12EAIlK9EydkHOTWyU/exec" class="btn">
+        開始挑戰
+      </a>
+    </div>
+
+    <!-- 題海爭渡（佔 1/4） -->
+    <div class="panel panel-race">
+      <img src="icon3.jpeg" alt="題海爭渡 Logo" class="logo">
+      <h2 class="panel-title">題海爭渡</h2>
+      <a href="https://script.google.com/a/macros/yingwa.edu.hk/s/AKfycbw45VEzsG3Nvn85fgr_nNe-TTBb1rUTe1p90jx3W1mrkxt7wRGvr8fnJqs_hSB52CnzuA/exec" class="btn">
+        立即爭渡
+      </a>
+    </div>
+
   </div>
 
 </body>

@@ -2,10 +2,10 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <!-- 網頁標題 -->
-  <title>QS Classroom · 題海三千 · 題海爭渡</title>
+  <title>QS Classroom · Quiz Society</title>
 
   <!-- iPad / iPhone 主畫面圖示 -->
   <link rel="apple-touch-icon" href="icon.jpeg">
@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="QS & 題海">
+  <meta name="apple-mobile-web-app-title" content="QS Classroom">
 
   <style>
     * {
@@ -24,20 +24,40 @@
       padding: 0;
     }
 
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
       display: flex;
+      flex-direction: column;
       height: 100vh;
       height: 100dvh;
       width: 100%;
+      background-color: #121212;
+      overflow: hidden;
     }
 
-    /* ===== 角落浮動按鈕：更改帳號資訊 ===== */
-    .account-btn {
+    [hidden] {
+      display: none !important;
+    }
+
+    /* ===== 左上角浮動導覽列（返回首頁 + 更改帳號資訊） ===== */
+    .floating-nav {
       position: fixed;
-      top: 16px;
-      left: 16px;
-      z-index: 100;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .nav-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -45,49 +65,94 @@
       background-color: rgba(26, 26, 26, 0.88);
       color: #FFFFFF;
       text-decoration: none;
+      font-family: inherit;
       font-size: 13px;
       font-weight: 600;
       letter-spacing: 0.5px;
       border-radius: 20px;
       border: 1.5px solid rgba(255, 255, 255, 0.25);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      cursor: pointer;
+      white-space: nowrap;
       transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .account-btn:hover {
+    .nav-pill:hover {
       background-color: #1A1A1A;
       transform: translateY(-1px);
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.24);
     }
 
-    .account-btn:active {
+    .nav-pill:active {
       transform: scale(0.95);
     }
 
-    .account-btn:focus-visible {
+    .nav-pill:focus-visible {
       outline: 3px solid #1A1A1A;
       outline-offset: 2px;
     }
 
-    .account-btn svg {
+    .nav-pill svg {
       width: 15px;
       height: 15px;
       flex-shrink: 0;
     }
 
-    /* 群組：右半／下半（佔整體 1/2，內部分成兩個 1/4） */
-    .sea-group {
+    .back-btn {
+      background-color: rgba(255, 255, 255, 0.92);
+      color: #1A1A1A;
+      border-color: rgba(26, 26, 26, 0.2);
+    }
+
+    .back-btn:hover {
+      background-color: #FFFFFF;
+    }
+
+    /* ===== 主工作區（佔滿頁尾上方空間） ===== */
+    .app-stage {
       flex: 1;
       display: flex;
-      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      width: 100%;
+    }
+
+    /* 右半／下半容器（恆佔整體 1/2） */
+    .side-stage {
+      flex: 1;
+      position: relative;
+      display: flex;
       min-width: 0;
       min-height: 0;
       border-left: 3px solid #E2B447;
+      background-color: #0F213B;
+      overflow: hidden;
     }
 
-    /* 各區塊共用排版 */
+    /* 每個切換視圖佔滿 side-stage */
+    .view {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      animation: viewReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes viewReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ===== 各區塊共用排版 ===== */
     .panel {
       flex: 1;
       min-width: 0;
@@ -98,6 +163,8 @@
       align-items: center;
       padding: 20px;
       text-align: center;
+      position: relative;
+      overflow-y: auto;
     }
 
     .logo {
@@ -113,20 +180,26 @@
     }
 
     .btn {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       text-decoration: none;
+      font-family: inherit;
       font-weight: bold;
       border-radius: 30px;
+      border: none;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-      transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.14s ease, opacity 0.2s ease, box-shadow 0.2s ease;
       letter-spacing: 1px;
       white-space: nowrap;
+      cursor: pointer;
     }
 
     .btn:hover {
-      opacity: 0.92;
+      opacity: 0.94;
       transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
     }
 
     .btn:active {
@@ -139,27 +212,60 @@
       outline-offset: 3px;
     }
 
-    /* ===== 主區塊（佔 1/2）：QS Classroom ===== */
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    /* ===== 恆定主區塊（佔 1/2）：QS Classroom ===== */
     .panel-qs {
       background-color: #FFB81C;
+      background-image:
+        radial-gradient(circle at 28% 22%, rgba(255, 232, 145, 0.65) 0%, rgba(255, 184, 28, 0) 55%),
+        radial-gradient(circle at 82% 85%, rgba(217, 138, 0, 0.25) 0%, rgba(255, 184, 28, 0) 50%),
+        radial-gradient(rgba(26, 26, 26, 0.06) 1px, transparent 1px);
+      background-size: auto, auto, 22px 22px;
       color: #1A1A1A;
     }
 
+    .qs-context-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+      padding: 4px 13px;
+      border-radius: 999px;
+      background-color: rgba(26, 26, 26, 0.1);
+      border: 1px solid rgba(26, 26, 26, 0.14);
+      color: #1A1A1A;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+
     .panel-qs .logo {
-      width: 130px;
-      height: 130px;
-      margin-bottom: 24px;
+      width: 132px;
+      height: 132px;
+      margin-bottom: 22px;
+      border: 3px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 12px 28px rgba(26, 26, 26, 0.24);
     }
 
     .panel-qs .panel-title {
-      font-size: 30px;
-      margin-bottom: 30px;
+      font-size: 32px;
+      margin-bottom: 28px;
     }
 
     .panel-qs .btn {
       background-color: #1A1A1A;
       color: #FFFFFF;
-      padding: 14px 42px;
+      padding: 14px 44px;
       font-size: 18px;
     }
 
@@ -167,7 +273,342 @@
       outline-color: #1A1A1A;
     }
 
-    /* ===== 題海系列共用尺寸（各佔 1/4） ===== */
+    /* ===== 首頁：右半／下半三個 1/6 科目卡片 ===== */
+    .subject-grid {
+      flex-direction: column;
+    }
+
+    .subject-card {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      width: 100%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 28px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: filter 0.2s ease, transform 0.16s ease;
+    }
+
+    .subject-card + .subject-card {
+      border-top: 2px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .subject-card:focus-visible {
+      outline: 3px solid #FFFFFF;
+      outline-offset: -4px;
+      z-index: 5;
+    }
+
+    .subject-card:active .card-inner {
+      transform: scale(0.985);
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      transition: transform 0.2s ease;
+    }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .card-text {
+      min-width: 0;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      margin-bottom: 5px;
+      opacity: 0.9;
+    }
+
+    .card-title {
+      font-size: clamp(20px, 2.3vw, 28px);
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      line-height: 1.22;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-sub {
+      margin-top: 5px;
+      font-size: 13px;
+      opacity: 0.82;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-arrow {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card-arrow svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .subject-card:hover .card-arrow {
+      transform: translateX(4px);
+    }
+
+    /* 1/6 Card 1：中國文化及歷史（深藍、帝王金、印章紅） */
+    .card-chinese {
+      background-color: #0F213B;
+      background-image:
+        radial-gradient(circle at 82% 28%, rgba(226, 180, 71, 0.2) 0%, rgba(15, 33, 59, 0) 56%),
+        radial-gradient(circle at 12% 88%, rgba(194, 39, 45, 0.22) 0%, rgba(15, 33, 59, 0) 50%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(226, 180, 71, 0.04) 0px,
+          rgba(226, 180, 71, 0.04) 1px,
+          transparent 1px,
+          transparent 18px
+        );
+      color: #F8EED3;
+    }
+
+    .card-chinese::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(226, 180, 71, 0.24);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .card-chinese:hover {
+      filter: brightness(1.09);
+    }
+
+    .card-chinese .card-tag {
+      color: #E2B447;
+    }
+
+    .card-chinese .card-title {
+      color: #FFF6DD;
+    }
+
+    .card-chinese .card-sub {
+      color: #D7C69C;
+    }
+
+    .chinese-pair {
+      position: relative;
+      width: 82px;
+      height: 64px;
+      flex-shrink: 0;
+    }
+
+    .chinese-pair img {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid #E2B447;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.22s ease;
+    }
+
+    .chinese-pair img:first-child {
+      left: 0;
+      top: 4px;
+      transform: rotate(-7deg);
+      z-index: 2;
+    }
+
+    .chinese-pair img:last-child {
+      right: 0;
+      bottom: 2px;
+      transform: rotate(7deg);
+      border-color: #FFF3D1;
+      z-index: 1;
+    }
+
+    .card-chinese:hover .chinese-pair img:first-child {
+      transform: rotate(-10deg) translateX(-2px);
+    }
+
+    .card-chinese:hover .chinese-pair img:last-child {
+      transform: rotate(10deg) translateX(2px);
+    }
+
+    .card-chinese .card-arrow {
+      background-color: #C2272D;
+      color: #FFF9EE;
+      border: 2px solid #E2B447;
+      box-shadow: 0 4px 14px rgba(194, 39, 45, 0.42);
+    }
+
+    /* 1/6 Card 2：Science（搭配 icon4：NEXUS SCI 藍圖青光科技風） */
+    .card-science {
+      background-color: #081A2C;
+      background-image:
+        radial-gradient(circle at 20% 50%, rgba(56, 189, 248, 0.24) 0%, rgba(8, 26, 44, 0) 52%),
+        radial-gradient(circle at 88% 72%, rgba(92, 225, 230, 0.16) 0%, rgba(8, 26, 44, 0) 48%),
+        linear-gradient(rgba(92, 225, 230, 0.085) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(92, 225, 230, 0.085) 1px, transparent 1px);
+      background-size: auto, auto, 28px 28px, 28px 28px;
+      color: #E8F8FF;
+      border-top-color: rgba(92, 225, 230, 0.42) !important;
+    }
+
+    .card-science:hover {
+      filter: brightness(1.12);
+    }
+
+    .card-science .card-tag {
+      color: #5CE1E6;
+    }
+
+    .card-science .card-title {
+      color: #FFFFFF;
+      text-shadow: 0 0 18px rgba(92, 225, 230, 0.35);
+    }
+
+    .card-science .card-sub {
+      color: #9DDCEF;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+    }
+
+    .science-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background-color: #0B233A;
+      border: 2px solid rgba(92, 225, 230, 0.65);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.32), 0 6px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card-science:hover .science-thumb {
+      transform: scale(1.05);
+      box-shadow: 0 0 26px rgba(92, 225, 230, 0.5), 0 8px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-science .card-arrow {
+      background-color: rgba(56, 189, 248, 0.2);
+      color: #7AEBFF;
+      border: 2px solid rgba(92, 225, 230, 0.72);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+    }
+
+    .card-science:hover .card-arrow {
+      background-color: #38BDF8;
+      color: #041827;
+    }
+
+    /* 1/6 Card 3：History（典藏史卷褐銅風） */
+    .card-history {
+      background-color: #2B1E18;
+      background-image:
+        radial-gradient(circle at 78% 35%, rgba(212, 175, 106, 0.2) 0%, rgba(43, 30, 24, 0) 54%),
+        radial-gradient(circle at 18% 85%, rgba(120, 63, 36, 0.3) 0%, rgba(43, 30, 24, 0) 55%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(239, 224, 184, 0.03) 0px,
+          rgba(239, 224, 184, 0.03) 1px,
+          transparent 1px,
+          transparent 24px
+        );
+      color: #F4E9D2;
+      border-top-color: rgba(212, 175, 106, 0.4) !important;
+    }
+
+    .card-history::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed rgba(212, 175, 106, 0.26);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .card-history:hover {
+      filter: brightness(1.09);
+    }
+
+    .card-history .card-tag {
+      color: #D9B878;
+    }
+
+    .card-history .card-title {
+      color: #FAF0DC;
+    }
+
+    .card-history .card-sub {
+      color: #CDBA99;
+    }
+
+    .history-emblem {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(212, 175, 106, 0.22), rgba(102, 66, 40, 0.38));
+      border: 2px solid rgba(212, 175, 106, 0.6);
+      color: #F2D7A0;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      transition: transform 0.22s ease;
+    }
+
+    .card-history:hover .history-emblem {
+      transform: scale(1.05);
+    }
+
+    .history-emblem svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .card-history .card-arrow {
+      background-color: rgba(212, 175, 106, 0.16);
+      color: #EBD2A0;
+      border: 2px solid rgba(212, 175, 106, 0.52);
+    }
+
+    /* ===== 子頁 1：中國文化及歷史（兩個 1/4 題海） ===== */
+    .sea-group {
+      flex-direction: column;
+    }
+
     .sea-group .panel {
       padding: 18px;
     }
@@ -194,6 +635,7 @@
     /* 題海三千（深藍金紅） */
     .panel-sea {
       background-color: #0F213B;
+      background-image: radial-gradient(circle at 50% 35%, #163055 0%, #0F213B 72%);
       color: #E2B447;
     }
 
@@ -226,44 +668,278 @@
       outline-color: #0F213B;
     }
 
-    /* ===== 手機或直向螢幕（含 iPad 直向）：上 1/2 ＋ 下左右各 1/4 ===== */
+    /* ===== 子頁 2：Science（NEXUS SCI，佔 1/2） ===== */
+    .panel-science {
+      background-color: #07192B;
+      background-image:
+        radial-gradient(circle at 50% 38%, rgba(56, 189, 248, 0.22) 0%, rgba(11, 37, 61, 0.65) 45%, rgba(7, 25, 43, 0.96) 78%),
+        linear-gradient(rgba(92, 225, 230, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(92, 225, 230, 0.09) 1px, transparent 1px);
+      background-size: auto, 34px 34px, 34px 34px;
+      color: #E8F9FF;
+    }
+
+    .panel-science .eyebrow {
+      background-color: rgba(92, 225, 230, 0.14);
+      border: 1px solid rgba(92, 225, 230, 0.45);
+      color: #7AEBFF;
+    }
+
+    .science-hero-logo {
+      width: min(210px, 68%);
+      height: auto;
+      display: block;
+      border-radius: 22px;
+      margin-bottom: 20px;
+      border: 2px solid rgba(92, 225, 230, 0.72);
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.34), 0 12px 26px rgba(0, 0, 0, 0.45);
+      background-color: #0A2238;
+    }
+
+    .panel-science .panel-title {
+      font-size: 30px;
+      letter-spacing: 3px;
+      color: #FFFFFF;
+      text-shadow: 0 0 22px rgba(92, 225, 230, 0.45);
+      margin-bottom: 8px;
+    }
+
+    .science-tagline {
+      font-size: 13px;
+      color: #A2DDF0;
+      letter-spacing: 2px;
+      margin-bottom: 26px;
+    }
+
+    .panel-science .btn {
+      background: linear-gradient(135deg, #5CE1E6 0%, #2AA8E8 100%);
+      color: #041827;
+      padding: 14px 44px;
+      font-size: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.38), 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-science .btn:focus-visible {
+      outline-color: #5CE1E6;
+    }
+
+    /* ===== 子頁 3：History（等待開發者更新，佔 1/2） ===== */
+    .panel-history {
+      background-color: #2A1D17;
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(212, 175, 106, 0.16) 0%, rgba(42, 29, 23, 0) 60%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(239, 224, 184, 0.03) 0px,
+          rgba(239, 224, 184, 0.03) 1px,
+          transparent 1px,
+          transparent 26px
+        );
+      color: #F6ECD8;
+    }
+
+    .history-card {
+      width: min(390px, 92%);
+      padding: 36px 28px;
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(61, 42, 33, 0.88), rgba(35, 24, 19, 0.92));
+      border: 1.5px solid rgba(212, 175, 106, 0.45);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .history-card .eyebrow {
+      background-color: rgba(212, 175, 106, 0.15);
+      border: 1px solid rgba(212, 175, 106, 0.45);
+      color: #E7C88B;
+    }
+
+    .history-icon-lg {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(212, 175, 106, 0.25) 0%, rgba(212, 175, 106, 0.08) 70%);
+      border: 2px solid rgba(212, 175, 106, 0.55);
+      color: #F0D49B;
+    }
+
+    .history-icon-lg svg {
+      width: 38px;
+      height: 38px;
+    }
+
+    .panel-history .panel-title {
+      font-size: 30px;
+      color: #FAF0DC;
+      margin-bottom: 12px;
+    }
+
+    .history-status {
+      font-size: 20px;
+      font-weight: 700;
+      color: #E8C988;
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
+    }
+
+    .history-note {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #CEBCA0;
+      margin-bottom: 24px;
+    }
+
+    .panel-history .btn {
+      background-color: rgba(212, 175, 106, 0.16);
+      color: #F8EBD0;
+      border: 1.5px solid rgba(212, 175, 106, 0.55);
+      padding: 10px 28px;
+      font-size: 15px;
+    }
+
+    /* ===== 每頁最底部固定標註 ===== */
+    .site-footer {
+      flex-shrink: 0;
+      width: 100%;
+      padding: 7px 14px max(7px, env(safe-area-inset-bottom));
+      background-color: #121212;
+      border-top: 1px solid rgba(226, 180, 71, 0.35);
+      color: #DDD5C4;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.7px;
+      line-height: 1.3;
+      z-index: 100;
+    }
+
+    /* ===== 手機或直向螢幕（含 iPad 直向）：上 1/2 ＋ 下 1/2 ===== */
     @media (max-width: 768px), (orientation: portrait) {
-      body {
+      .app-stage {
         flex-direction: column;
       }
 
-      .account-btn {
-        top: 12px;
-        left: 12px;
-        padding: 7px 12px;
+      .floating-nav {
+        top: max(10px, env(safe-area-inset-top));
+        left: max(10px, env(safe-area-inset-left));
+        gap: 6px;
+      }
+
+      .nav-pill {
+        padding: 7px 11px;
         font-size: 12px;
       }
 
-      .sea-group {
-        flex-direction: row;
+      .side-stage {
         border-left: none;
         border-top: 3px solid #E2B447;
+      }
+
+      .panel-qs {
+        padding-top: 46px;
+        padding-bottom: 16px;
+      }
+
+      .qs-context-chip {
+        margin-bottom: 10px;
+        font-size: 11px;
+      }
+
+      .panel-qs .logo {
+        width: 100px;
+        height: 100px;
+        margin-bottom: 14px;
+      }
+
+      .panel-qs .panel-title {
+        font-size: 25px;
+        margin-bottom: 18px;
+      }
+
+      .panel-qs .btn {
+        padding: 12px 36px;
+        font-size: 16px;
+      }
+
+      .subject-card {
+        padding: 12px 18px;
+      }
+
+      .card-inner {
+        gap: 12px;
+      }
+
+      .card-left {
+        gap: 13px;
+      }
+
+      .card-tag {
+        font-size: 10px;
+        margin-bottom: 3px;
+      }
+
+      .card-title {
+        font-size: 19px;
+      }
+
+      .card-sub {
+        font-size: 12px;
+        margin-top: 2px;
+      }
+
+      .card-arrow {
+        width: 36px;
+        height: 36px;
+      }
+
+      .card-arrow svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .chinese-pair {
+        width: 68px;
+        height: 52px;
+      }
+
+      .chinese-pair img {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+      }
+
+      .science-thumb {
+        width: 54px;
+        height: 54px;
+        border-radius: 13px;
+      }
+
+      .history-emblem {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+      }
+
+      .history-emblem svg {
+        width: 26px;
+        height: 26px;
+      }
+
+      /* 題海頁：直向並排兩個 1/4 */
+      .sea-group {
+        flex-direction: row;
       }
 
       .panel-race {
         border-top: none;
         border-left: 3px solid #E2B447;
-      }
-
-      .panel-qs .logo {
-        width: 105px;
-        height: 105px;
-        margin-bottom: 18px;
-      }
-
-      .panel-qs .panel-title {
-        font-size: 26px;
-        margin-bottom: 22px;
-      }
-
-      .panel-qs .btn {
-        padding: 12px 36px;
-        font-size: 17px;
       }
 
       .sea-group .panel {
@@ -287,10 +963,79 @@
         padding: 10px 24px;
         font-size: 15px;
       }
+
+      .science-hero-logo {
+        width: min(146px, 52%);
+        margin-bottom: 12px;
+        border-radius: 18px;
+      }
+
+      .panel-science .eyebrow {
+        margin-bottom: 8px;
+        font-size: 10px;
+      }
+
+      .panel-science .panel-title {
+        font-size: 23px;
+        margin-bottom: 4px;
+      }
+
+      .science-tagline {
+        font-size: 12px;
+        margin-bottom: 16px;
+      }
+
+      .panel-science .btn {
+        padding: 11px 34px;
+        font-size: 16px;
+      }
+
+      .history-card {
+        padding: 22px 20px;
+      }
+
+      .history-icon-lg {
+        width: 58px;
+        height: 58px;
+        margin-bottom: 12px;
+      }
+
+      .history-icon-lg svg {
+        width: 28px;
+        height: 28px;
+      }
+
+      .panel-history .panel-title {
+        font-size: 24px;
+        margin-bottom: 8px;
+      }
+
+      .history-status {
+        font-size: 17px;
+        margin-bottom: 6px;
+      }
+
+      .history-note {
+        font-size: 12px;
+        margin-bottom: 16px;
+      }
     }
 
-    /* ===== 超窄手機直向微調（避免並排 1/4 區塊過逼） ===== */
+    /* ===== 超窄手機直向微調 ===== */
     @media (max-width: 420px) and (orientation: portrait) {
+      .subject-card {
+        padding: 10px 14px;
+      }
+
+      .card-title {
+        font-size: 17px;
+      }
+
+      .card-chinese::after,
+      .card-history::after {
+        inset: 5px;
+      }
+
       .sea-group .panel {
         padding: 14px 8px;
       }
@@ -315,27 +1060,73 @@
 
     /* ===== 手機打橫等極矮螢幕適配 ===== */
     @media (max-height: 520px) and (orientation: landscape) {
-      .account-btn {
-        top: 10px;
-        left: 10px;
-        padding: 6px 11px;
-        font-size: 12px;
+      .floating-nav {
+        top: 8px;
+        left: 8px;
+      }
+
+      .nav-pill {
+        padding: 5px 10px;
+        font-size: 11px;
+      }
+
+      .qs-context-chip {
+        display: none;
       }
 
       .panel-qs .logo {
-        width: 88px;
-        height: 88px;
-        margin-bottom: 14px;
+        width: 82px;
+        height: 82px;
+        margin-bottom: 12px;
       }
 
       .panel-qs .panel-title {
         font-size: 22px;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
       }
 
       .panel-qs .btn {
-        padding: 10px 30px;
-        font-size: 15px;
+        padding: 9px 28px;
+        font-size: 14px;
+      }
+
+      .subject-card {
+        padding: 8px 16px;
+      }
+
+      .card-tag {
+        display: none;
+      }
+
+      .card-title {
+        font-size: 17px;
+      }
+
+      .card-sub {
+        font-size: 11px;
+        margin-top: 2px;
+      }
+
+      .chinese-pair {
+        width: 58px;
+        height: 44px;
+      }
+
+      .chinese-pair img {
+        width: 34px;
+        height: 34px;
+      }
+
+      .science-thumb,
+      .history-emblem {
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
+      }
+
+      .card-arrow {
+        width: 32px;
+        height: 32px;
       }
 
       .sea-group .panel {
@@ -358,51 +1149,316 @@
         padding: 7px 22px;
         font-size: 14px;
       }
+
+      .science-hero-logo {
+        width: 112px;
+        margin-bottom: 8px;
+      }
+
+      .panel-science .eyebrow,
+      .science-tagline {
+        display: none;
+      }
+
+      .panel-science .panel-title {
+        font-size: 20px;
+        margin-bottom: 10px;
+      }
+
+      .panel-science .btn {
+        padding: 8px 26px;
+        font-size: 14px;
+      }
+
+      .history-card {
+        padding: 16px 18px;
+      }
+
+      .history-card .eyebrow,
+      .history-note {
+        display: none;
+      }
+
+      .history-icon-lg {
+        width: 46px;
+        height: 46px;
+        margin-bottom: 8px;
+      }
+
+      .panel-history .panel-title {
+        font-size: 20px;
+        margin-bottom: 6px;
+      }
+
+      .history-status {
+        font-size: 15px;
+        margin-bottom: 10px;
+      }
+
+      .site-footer {
+        font-size: 10px;
+        padding: 5px 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- 左上角浮動按鈕：更改帳號資訊 -->
-  <a href="https://script.google.com/a/macros/yingwa.edu.hk/s/AKfycbyP7Ir8PHBVTU-si5eMOvjL8gLc7S6vWfXCdvr2ErkIKQ7IgF4Bzvji4UXB5XUvyxqPRg/exec" class="account-btn" aria-label="更改帳號資訊">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-      <circle cx="12" cy="7" r="4"></circle>
-    </svg>
-    <span>帳號資訊</span>
-  </a>
+  <!-- 左上角浮動導覽列 -->
+  <nav class="floating-nav" aria-label="快速導覽">
+    <button type="button" class="nav-pill back-btn" id="backHomeBtn" aria-label="返回首頁" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 18l-6-6 6-6"></path>
+      </svg>
+      <span>返回首頁</span>
+    </button>
 
-  <!-- 左邊 / 上面（佔 1/2）：QS Classroom -->
-  <div class="panel panel-qs">
-    <img src="icon.jpeg" alt="QS Classroom Logo" class="logo">
-    <h1 class="panel-title">QS Classroom</h1>
-    <a href="https://sites.google.com/yingwa.edu.hk/qsclass/qsclass" class="btn">
-      確認進入
+    <a href="https://script.google.com/a/macros/yingwa.edu.hk/s/AKfycbyP7Ir8PHBVTU-si5eMOvjL8gLc7S6vWfXCdvr2ErkIKQ7IgF4Bzvji4UXB5XUvyxqPRg/exec" class="nav-pill" aria-label="更改帳號資訊">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <span>帳號資訊</span>
     </a>
+  </nav>
+
+  <!-- 主畫面（1/2 QS Classroom ＋ 1/2 動態專區） -->
+  <div class="app-stage">
+
+    <!-- 左邊 / 上面（恆佔 1/2）：QS Classroom -->
+    <section class="panel panel-qs" aria-label="QS Classroom">
+      <span class="qs-context-chip" id="qsContextChip">學習平台 · 科目導覽</span>
+      <img src="icon.jpeg" alt="QS Classroom Logo" class="logo">
+      <h1 class="panel-title">QS Classroom</h1>
+      <a href="https://sites.google.com/yingwa.edu.hk/qsclass/qsclass" class="btn">
+        確認進入
+      </a>
+    </section>
+
+    <!-- 右邊 / 下面（佔 1/2）：依選單切換內容 -->
+    <main class="side-stage">
+
+      <!-- ===== 視圖 1：首頁（三個 1/6 科目） ===== -->
+      <section class="view subject-grid" id="view-home" data-view="home" aria-label="科目選擇">
+
+        <!-- 1/6：中國文化及歷史 -->
+        <button type="button" class="subject-card card-chinese" data-target="chinese" aria-label="進入中國文化及歷史專區">
+          <div class="card-inner">
+            <div class="card-left">
+              <div class="chinese-pair" aria-hidden="true">
+                <img src="icon2.jpeg" alt="">
+                <img src="icon3.jpeg" alt="">
+              </div>
+              <div class="card-text">
+                <span class="card-tag">CHINESE CULTURE &amp; HISTORY</span>
+                <div class="card-title">中國文化及歷史</div>
+                <div class="card-sub">題海三千 · 題海爭渡</div>
+              </div>
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="M13 6l6 6-6 6"></path>
+              </svg>
+            </span>
+          </div>
+        </button>
+
+        <!-- 1/6：Science -->
+        <button type="button" class="subject-card card-science" data-target="science" aria-label="進入 Science 專區">
+          <div class="card-inner">
+            <div class="card-left">
+              <img src="icon4.jpeg" alt="" class="science-thumb" aria-hidden="true">
+              <div class="card-text">
+                <span class="card-tag">SCI · 科學探索</span>
+                <div class="card-title">Science</div>
+                <div class="card-sub">NEXUS SCI</div>
+              </div>
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="M13 6l6 6-6 6"></path>
+              </svg>
+            </span>
+          </div>
+        </button>
+
+        <!-- 1/6：History -->
+        <button type="button" class="subject-card card-history" data-target="history" aria-label="進入 History 專區">
+          <div class="card-inner">
+            <div class="card-left">
+              <div class="history-emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 22h14"></path>
+                  <path d="M5 2h14"></path>
+                  <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path>
+                  <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>
+                </svg>
+              </div>
+              <div class="card-text">
+                <span class="card-tag">WORLD HISTORY</span>
+                <div class="card-title">History</div>
+                <div class="card-sub">等待開發者更新</div>
+              </div>
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="M13 6l6 6-6 6"></path>
+              </svg>
+            </span>
+          </div>
+        </button>
+
+      </section>
+
+      <!-- ===== 視圖 2：中國文化及歷史（各佔 1/4） ===== -->
+      <section class="view sea-group" id="view-chinese" data-view="chinese" aria-label="中國文化及歷史" hidden>
+
+        <!-- 題海三千（佔 1/4） -->
+        <div class="panel panel-sea">
+          <img src="icon2.jpeg" alt="題海三千 Logo" class="logo">
+          <h2 class="panel-title">題海三千</h2>
+          <a href="https://script.google.com/a/macros/yingwa.edu.hk/s/AKfycbwNAL43GGQN4uC2Zcz-1wDDsW4yNiRGc24527koPFuGeSurce12EAIlK9EydkHOTWyU/exec" class="btn">
+            開始挑戰
+          </a>
+        </div>
+
+        <!-- 題海爭渡（佔 1/4） -->
+        <div class="panel panel-race">
+          <img src="icon3.jpeg" alt="題海爭渡 Logo" class="logo">
+          <h2 class="panel-title">題海爭渡</h2>
+          <a href="https://script.google.com/a/macros/yingwa.edu.hk/s/AKfycbw45VEzsG3Nvn85fgr_nNe-TTBb1rUTe1p90jx3W1mrkxt7wRGvr8fnJqs_hSB52CnzuA/exec" class="btn">
+            立即爭渡
+          </a>
+        </div>
+
+      </section>
+
+      <!-- ===== 視圖 3：Science（NEXUS SCI，佔 1/2） ===== -->
+      <section class="view" id="view-science" data-view="science" aria-label="Science NEXUS SCI" hidden>
+        <div class="panel panel-science">
+          <span class="eyebrow">Science · 科學專區</span>
+          <img src="icon4.jpeg" alt="NEXUS SCI Logo" class="science-hero-logo">
+          <h2 class="panel-title">NEXUS SCI</h2>
+          <p class="science-tagline">化學 · 生物 · 實驗 · 物理</p>
+          <a href="https://script.google.com/a/macros/yingwa.edu.hk/s/AKfycbwWToenOj4ZQCpDjiVmxg8APfir1g2jtTBdg8nY1-OWTryDMbTat9BkPEqfQqVK2Dvb/exec" class="btn">
+            進入挑戰
+          </a>
+        </div>
+      </section>
+
+      <!-- ===== 視圖 4：History（等待開發者更新，佔 1/2） ===== -->
+      <section class="view" id="view-history" data-view="history" aria-label="History" hidden>
+        <div class="panel panel-history">
+          <div class="history-card">
+            <span class="eyebrow">History · 歷史專區</span>
+            <div class="history-icon-lg" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 22h14"></path>
+                <path d="M5 2h14"></path>
+                <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path>
+                <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>
+              </svg>
+            </div>
+            <h2 class="panel-title">History</h2>
+            <p class="history-status">等待開發者更新</p>
+            <p class="history-note">內容正在籌備與開發中，敬請期待。</p>
+            <button type="button" class="btn" data-target="home">返回首頁</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
 
-  <!-- 右邊 / 下面（佔 1/2，內部分成兩個各佔 1/4） -->
-  <div class="sea-group">
+  <!-- 每一頁最底部固定標註 -->
+  <footer class="site-footer">
+    開發者 Quiz Society 2026-2027 Chair Liu CN
+  </footer>
 
-    <!-- 題海三千（佔 1/4） -->
-    <div class="panel panel-sea">
-      <img src="icon2.jpeg" alt="題海三千 Logo" class="logo">
-      <h2 class="panel-title">題海三千</h2>
-      <a href="https://script.google.com/a/macros/yingwa.edu.hk/s/AKfycbwNAL43GGQN4uC2Zcz-1wDDsW4yNiRGc24527koPFuGeSurce12EAIlK9EydkHOTWyU/exec" class="btn">
-        開始挑戰
-      </a>
-    </div>
+  <script>
+    (function () {
+      const views = {
+        home: {
+          el: document.getElementById("view-home"),
+          title: "QS Classroom · Quiz Society",
+          chip: "學習平台 · 科目導覽"
+        },
+        chinese: {
+          el: document.getElementById("view-chinese"),
+          title: "QS Classroom · 題海三千 · 題海爭渡",
+          chip: "中國文化及歷史"
+        },
+        science: {
+          el: document.getElementById("view-science"),
+          title: "QS Classroom · NEXUS SCI",
+          chip: "Science · NEXUS SCI"
+        },
+        history: {
+          el: document.getElementById("view-history"),
+          title: "QS Classroom · History",
+          chip: "History"
+        }
+      };
 
-    <!-- 題海爭渡（佔 1/4） -->
-    <div class="panel panel-race">
-      <img src="icon3.jpeg" alt="題海爭渡 Logo" class="logo">
-      <h2 class="panel-title">題海爭渡</h2>
-      <a href="https://script.google.com/a/macros/yingwa.edu.hk/s/AKfycbw45VEzsG3Nvn85fgr_nNe-TTBb1rUTe1p90jx3W1mrkxt7wRGvr8fnJqs_hSB52CnzuA/exec" class="btn">
-        立即爭渡
-      </a>
-    </div>
+      const backHomeBtn = document.getElementById("backHomeBtn");
+      const qsContextChip = document.getElementById("qsContextChip");
 
-  </div>
+      function showView(viewKey, updateHash) {
+        const key = views[viewKey] ? viewKey : "home";
+
+        Object.keys(views).forEach(function (name) {
+          const isTarget = name === key;
+          views[name].el.hidden = !isTarget;
+          if (isTarget) {
+            views[name].el.style.animation = "none";
+            void views[name].el.offsetWidth;
+            views[name].el.style.animation = "";
+          }
+        });
+
+        backHomeBtn.hidden = key === "home";
+        qsContextChip.textContent = views[key].chip;
+        document.title = views[key].title;
+
+        if (updateHash) {
+          const targetHash = key === "home" ? "#home" : "#" + key;
+          if (window.location.hash !== targetHash) {
+            window.location.hash = targetHash;
+          }
+        }
+      }
+
+      document.querySelectorAll("[data-target]").forEach(function (trigger) {
+        trigger.addEventListener("click", function () {
+          showView(trigger.getAttribute("data-target"), true);
+        });
+      });
+
+      backHomeBtn.addEventListener("click", function () {
+        showView("home", true);
+      });
+
+      function syncFromHash() {
+        const raw = window.location.hash.replace("#", "").toLowerCase();
+        showView(raw || "home", false);
+      }
+
+      window.addEventListener("hashchange", syncFromHash);
+      syncFromHash();
+    })();
+  </script>
 
 </body>
 </html>

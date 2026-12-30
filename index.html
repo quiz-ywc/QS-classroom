@@ -32,6 +32,51 @@
       width: 100%;
     }
 
+    /* ===== 角落浮動按鈕：更改帳號資訊 ===== */
+    .account-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background-color: rgba(26, 26, 26, 0.88);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .account-btn:hover {
+      background-color: #1A1A1A;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.24);
+    }
+
+    .account-btn:active {
+      transform: scale(0.95);
+    }
+
+    .account-btn:focus-visible {
+      outline: 3px solid #1A1A1A;
+      outline-offset: 2px;
+    }
+
+    .account-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
     /* 群組：右半／下半（佔整體 1/2，內部分成兩個 1/4） */
     .sea-group {
       flex: 1;
@@ -187,6 +232,13 @@
         flex-direction: column;
       }
 
+      .account-btn {
+        top: 12px;
+        left: 12px;
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+
       .sea-group {
         flex-direction: row;
         border-left: none;
@@ -263,6 +315,13 @@
 
     /* ===== 手機打橫等極矮螢幕適配 ===== */
     @media (max-height: 520px) and (orientation: landscape) {
+      .account-btn {
+        top: 10px;
+        left: 10px;
+        padding: 6px 11px;
+        font-size: 12px;
+      }
+
       .panel-qs .logo {
         width: 88px;
         height: 88px;
@@ -303,6 +362,15 @@
   </style>
 </head>
 <body>
+
+  <!-- 左上角浮動按鈕：更改帳號資訊 -->
+  <a href="https://script.google.com/a/macros/yingwa.edu.hk/s/AKfycbyP7Ir8PHBVTU-si5eMOvjL8gLc7S6vWfXCdvr2ErkIKQ7IgF4Bzvji4UXB5XUvyxqPRg/exec" class="account-btn" aria-label="更改帳號資訊">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+      <circle cx="12" cy="7" r="4"></circle>
+    </svg>
+    <span>帳號資訊</span>
+  </a>
 
   <!-- 左邊 / 上面（佔 1/2）：QS Classroom -->
   <div class="panel panel-qs">
